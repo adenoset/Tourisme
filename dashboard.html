@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Tourisme</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --bg: #0f111a;
+            --surface: #1e2130;
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.05);
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(30, 33, 48, 0.5);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--text);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 3rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            margin-bottom: 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(30, 33, 48, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2), 0 0 20px var(--primary-glow);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(99, 102, 241, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .task-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .task-checkbox.done {
+            background: var(--success);
+            color: var(--bg);
+        }
+
+        .task-checkbox.pending {
+            border: 2px solid var(--text-muted);
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-text {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            line-height: 1.4;
+        }
+
+        .task-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin: 1.5rem 0 1rem 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .link-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        .link-item:hover {
+            background: rgba(99, 102, 241, 0.15);
+            transform: translateX(5px);
+        }
+
+        .pill {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .pill.hot {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            🌍 Projet Tourisme
+        </div>
+        <div class="nav">
+            <a href="#" class="nav-item active">
+                <span>📊</span> Tableau de bord
+            </a>
+            <a href="#" class="nav-item">
+                <span>🗺️</span> Carte interactive
+            </a>
+            <a href="#" class="nav-item">
+                <span>📍</span> Destinations
+            </a>
+            <a href="#" class="nav-item">
+                <span>⚙️</span> Paramètres
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <div>
+                <h1>Vue d'ensemble</h1>
+                <p>Votre Dashboard centralisé</p>
+            </div>
+            <div style="text-align: right;">
+                <p style="font-size: 0.9rem;">Dernière mise à jour</p>
+                <p style="color: var(--text); font-weight: 600;">10 Mars 2026</p>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Objectifs -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">🎯</div>
+                    <div class="card-title">Objectifs Principaux</div>
+                </div>
+                <ul class="task-list">
+                    <li class="task-item">
+                        <div class="task-content">
+                            <div class="task-text">Mettre en place une cartographie interactive</div>
+                        </div>
+                    </li>
+                    <li class="task-item">
+                        <div class="task-content">
+                            <div class="task-text">Enrichir la base de données de destinations</div>
+                            <div class="task-meta">Villes, Régions, Pays</div>
+                        </div>
+                    </li>
+                    <li class="task-item">
+                        <div class="task-content">
+                            <div class="task-text">Générer des circuits et excursions touristiques</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- État d'avancement -->
+            <div class="card" style="grid-row: span 2;">
+                <div class="card-header">
+                    <div class="card-icon">📈</div>
+                    <div class="card-title">État d'Avancement</div>
+                </div>
+
+                <div class="section-title">Tâches Récemment Terminées</div>
+                <ul class="task-list">
+                    <li class="task-item">
+                        <div class="task-checkbox done">✓</div>
+                        <div class="task-content">
+                            <div class="task-text">Configuration de l'API Google Maps</div>
+                            <div class="task-meta">MCP `gmp-code-assist`</div>
+                        </div>
+                    </li>
+                    <li class="task-item">
+                        <div class="task-checkbox done">✓</div>
+                        <div class="task-content">
+                            <div class="task-text">Recherche et intégration de données Open Source</div>
+                        </div>
+                    </li>
+                    <li class="task-item">
+                        <div class="task-checkbox done">✓</div>
+                        <div class="task-content">
+                            <div class="task-text">Ajout de villes spécifiques (ex: Soulac sur Mer)</div>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="section-title" style="margin-top: 2rem;">Tâches en Cours</div>
+                <ul class="task-list">
+                    <li class="task-item" style="border-color: var(--warning);">
+                        <div class="task-checkbox pending"></div>
+                        <div class="task-content">
+                            <div class="task-text">Internationalisation des destinations</div>
+                            <div class="task-meta">Allemagne, Portugal, UK, Suisse, Grèce, USA, Japon</div>
+                        </div>
+                        <div class="pill hot">En cours</div>
+                    </li>
+                    <li class="task-item">
+                        <div class="task-checkbox pending"></div>
+                        <div class="task-content">
+                            <div class="task-text">Génération d'excursions touristiques structurées</div>
+                            <div class="task-meta">via NotebookLM et Google Maps</div>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="section-title" style="margin-top: 2rem;">Prochaines Étapes</div>
+                <ul class="task-list">
+                    <li class="task-item">
+                        <div class="task-checkbox pending" style="border-color: rgba(255,255,255,0.2)"></div>
+                        <div class="task-content">
+                            <div class="task-text" style="color: var(--text-muted)">Déploiement et tests des données internationales</div>
+                        </div>
+                    </li>
+                    <li class="task-item">
+                        <div class="task-checkbox pending" style="border-color: rgba(255,255,255,0.2)"></div>
+                        <div class="task-content">
+                            <div class="task-text" style="color: var(--text-muted)">Amélioration de l'interface utilisateur de la carte</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Liens et Outils -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">🔗</div>
+                    <div class="card-title">Liens & Outils</div>
+                </div>
+                <a href="#" class="link-item">
+                    <div>
+                        <strong>🗺️ Google Maps API</strong>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Services de cartographie</div>
+                    </div>
+                    <span>→</span>
+                </a>
+                <a href="#" class="link-item">
+                    <div>
+                        <strong>📓 NotebookLM</strong>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">IA d'analyse de documents</div>
+                    </div>
+                    <span>→</span>
+                </a>
+            </div>
+            
+            <!-- Notes -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: rgba(236, 72, 153, 0.1); color: #ec4899;">📝</div>
+                    <div class="card-title">Notes et Observations</div>
+                </div>
+                <div style="color: var(--text-muted); font-style: italic; text-align: center; padding: 2rem 0;">
+                    Aucune note ajoutée pour le moment.
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

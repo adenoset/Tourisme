@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VoyageOS Interactive Map V1</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b6cee",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(16, 22, 34, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .map-marker-neon {
+            box-shadow: 0 0 15px rgba(43, 108, 238, 0.8);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 overflow-hidden">
+<div class="flex h-screen w-full overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-64 glass-panel border-r border-slate-200/10 flex flex-col z-50">
+<div class="p-6 flex items-center gap-3">
+<div class="size-10 bg-primary rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined">explore</span>
+</div>
+<div>
+<h1 class="text-lg font-bold leading-tight tracking-tight">VoyageOS</h1>
+<p class="text-xs text-slate-400">Tourism Management</p>
+</div>
+</div>
+<nav class="flex-1 px-4 py-4 space-y-2">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/5 transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary text-white shadow-lg shadow-primary/20 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">map</span>
+<span class="text-sm font-medium">Interactive Map</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/5 transition-all" href="#">
+<span class="material-symbols-outlined">folder</span>
+<span class="text-sm font-medium">Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/5 transition-all" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span class="text-sm font-medium">Analytics</span>
+</a>
+</nav>
+<div class="p-4 mt-auto border-t border-slate-200/10">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/5 transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col relative h-full">
+<!-- Header -->
+<header class="h-16 glass-panel border-b border-slate-200/10 flex items-center justify-between px-8 z-40">
+<div class="flex items-center gap-6 flex-1">
+<div class="relative max-w-md w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+<input class="w-full bg-slate-800/40 border-slate-700/50 rounded-lg pl-10 pr-4 py-1.5 text-sm focus:ring-primary focus:border-primary" placeholder="Search locations, POIs or tours..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 border-r border-slate-700/50 pr-6">
+<button class="relative text-slate-400 hover:text-slate-100">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 size-2 bg-primary rounded-full border-2 border-background-dark"></span>
+</button>
+<button class="text-slate-400 hover:text-slate-100">
+<span class="material-symbols-outlined">chat_bubble</span>
+</button>
+</div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<p class="text-sm font-semibold">Alex Riviera</p>
+<p class="text-[10px] text-primary font-bold uppercase tracking-wider">Project Admin</p>
+</div>
+<img alt="Profile" class="size-9 rounded-full border border-primary/40" data-alt="Professional user profile avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOFJ51jvITknrESjaAJkOwvfoh1mgwih_COHcl_6faD_1oIYmdteBwqyvYCO63uD6m5jXS1YR9-3MqHXurnrmrXwOoAtSorsjIDND0GmRN-vF58o9yihXE4i94L9BU8DlBtibnP4gi37RDKtn8600qxvjYeM3ymB8jExV3FFW1fFLkgVHRGHzXBSxJE0q5Bi6TAmDh5O0FtVaVzAm3bDpDYzLK98ETigGqwEiDJwwcUFA_lQzhqar9Og7uqrz3qtYOSmlrWNKMuIA"/>
+</div>
+</div>
+</header>
+<!-- Map Container -->
+<main class="flex-1 relative overflow-hidden bg-slate-900">
+<!-- Mock Map Background -->
+<div class="absolute inset-0 z-0 bg-cover bg-center grayscale contrast-125 opacity-40" data-alt="High contrast dark themed geographic map tiles" data-location="Soulac-sur-Mer" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCRVnW8sl9el1MHgYNIaEYdc9BS8d3pn1OTksx4JOGxHtNH3Bh0a3eSwIIpT3NHbejeQqljq7gTwZM5Dp14nWzwjKDPK-1ofjQ_VFGA9EEkk5caA01qxyJq7IcB-xwGP3iR0C1D_iDED_k8P9CnnGZ3xVBIxZMMtNahuWctTr3U82CYeZyORFQL0jwJ7CXcrJOj28PYyx31BIf6FFwAKPW8n2X-ozzDlhABdYcuuBjXcf6m08gA_3AO1EWw0xwkqx0Pb6OC6SucqwU');"></div>
+<!-- Map Markers -->
+<div class="absolute top-[40%] left-[45%] z-10">
+<div class="map-marker-neon bg-primary size-4 rounded-full border-2 border-white cursor-pointer hover:scale-125 transition-transform"></div>
+<div class="absolute -top-10 -left-12 glass-panel px-3 py-1.5 rounded-xl whitespace-nowrap shadow-2xl">
+<p class="text-xs font-bold text-white">Soulac-sur-Mer</p>
+</div>
+</div>
+<!-- Floating Controls: Top-Left -->
+<div class="absolute top-6 left-6 z-20 flex flex-col gap-4">
+<div class="glass-panel p-2 rounded-xl flex flex-col gap-1 w-48">
+<p class="px-2 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Map Layers</p>
+<div class="flex p-1 bg-slate-800/50 rounded-lg">
+<button class="flex-1 text-[11px] font-bold py-1.5 rounded-md bg-primary text-white">Terrain</button>
+<button class="flex-1 text-[11px] font-bold py-1.5 rounded-md text-slate-400 hover:text-slate-100">Satellite</button>
+</div>
+<div class="mt-2 space-y-1">
+<label class="flex items-center justify-between px-2 py-1.5 rounded hover:bg-white/5 cursor-pointer">
+<span class="text-xs text-slate-200">Points of Interest</span>
+<input checked="" class="rounded border-slate-700 bg-slate-800 text-primary focus:ring-primary size-3.5" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between px-2 py-1.5 rounded hover:bg-white/5 cursor-pointer">
+<span class="text-xs text-slate-200">Major Cities</span>
+<input checked="" class="rounded border-slate-700 bg-slate-800 text-primary focus:ring-primary size-3.5" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between px-2 py-1.5 rounded hover:bg-white/5 cursor-pointer">
+<span class="text-xs text-slate-200">Transport Hubs</span>
+<input class="rounded border-slate-700 bg-slate-800 text-primary focus:ring-primary size-3.5" type="checkbox"/>
+</label>
+</div>
+</div>
+</div>
+<!-- Floating Controls: Right Detail Panel -->
+<div class="absolute right-6 top-6 bottom-6 w-80 z-20">
+<div class="h-full glass-panel rounded-2xl overflow-hidden flex flex-col shadow-2xl">
+<div class="h-40 relative">
+<img class="w-full h-full object-cover" data-alt="Breathtaking coastal view of Soulac-sur-Mer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPgVbMh-D-MXyKGr7EblB4S5YEQJeJNhLXB_KJ67AokWBEBYM4Vqn_M6-pkwy2wCf7rWC81yOCmvED7qZshMKWXTZwFksRAiyneZ6vw58kdpQfqNGLpBN8Qd_4qAln2XAuOLHASY0Lr5kmzZgsierFm1XnbSbIaYHtaHhXneVzG3yoemiw1MvXgxW5K2enCfJkH3thSsVMjij1HCa2-yj8L6_mH5kuSrN_-WoAyjBLH1SmjFMQbXb8hUioNWRLSGT_3q84rLV8EyQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background-dark via-transparent to-transparent"></div>
+<button class="absolute top-3 right-3 glass-panel size-8 rounded-full flex items-center justify-center text-white hover:bg-primary/40 transition-colors">
+<span class="material-symbols-outlined text-sm">favorite</span>
+</button>
+</div>
+<div class="p-6 flex-1 overflow-y-auto">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h2 class="text-xl font-bold">Soulac-sur-Mer</h2>
+<p class="text-xs text-slate-400 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">location_on</span>
+                                        Gironde, France
+                                    </p>
+</div>
+<div class="text-right">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-lg">wb_sunny</span>
+<span class="text-lg font-bold">22°C</span>
+</div>
+<p class="text-[10px] text-slate-400 font-medium">Sunny Sky</p>
+</div>
+</div>
+<p class="text-xs text-slate-300 leading-relaxed mb-6">
+                                A historic seaside resort on the Atlantic coast, known for its distinct 19th-century "Soulacaise" villas and pristine sandy beaches.
+                            </p>
+<div class="mb-6">
+<h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Available Excursions</h3>
+<div class="space-y-3">
+<div class="group flex items-center gap-3 p-2 rounded-xl bg-white/5 border border-white/5 hover:border-primary/50 transition-all cursor-pointer">
+<div class="size-10 rounded-lg bg-cover bg-center" data-alt="Vineyard tour thumbnail" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC_1WyVE_BMEF587aWrlv7Y7jJgRRNomBS9gwMTPkM1wGoJcImcLPnWdXW35r988-cx-VfY3aJsOg-3d4MKlHFARTCXhXiP6o8rcXmSEUgt2RZSD37y0JFGcTLyaRVYmbyeRgoV5CaqTFYVgIeG_JdBd5MLMsEUUdYYrt1J0ATB6MTZ7_uLNM-nswvYocWny_M32RkGNdHKRuKTZdzS85OQM8CeRCf2y9BxVV9ElXlgfZgUkZM3Dqs1Mlr8TzfUAQnmxgUPev-0xgY')"></div>
+<div class="flex-1">
+<p class="text-xs font-bold">Vineyard Tour</p>
+<p class="text-[10px] text-slate-400">4 Hours • Wine Tasting</p>
+</div>
+<span class="material-symbols-outlined text-slate-500 group-hover:text-primary text-sm">chevron_right</span>
+</div>
+<div class="group flex items-center gap-3 p-2 rounded-xl bg-white/5 border border-white/5 hover:border-primary/50 transition-all cursor-pointer">
+<div class="size-10 rounded-lg bg-cover bg-center" data-alt="Coastal hike path thumbnail" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBaFNSZiyVUk5Eacjr1umVVala9nvDPAYXTPee2oe_Y5dOhwbk54ekC864FZnaMpdddCeKmBc7MEmCFlQ9Iqp0TDa9FQEohADx-dEOAIMBoo2y2U2NyXualJKkrNOWUBp99NDZXTC364WHvtmAqCs5sV83rYHz9AS2d0flmoufXgyOe3PfaisN-dWb6ilMQ53ILAdyRWD34VtQJeI27jD3GeMq5mut6aJnJb6oFSZH4TeviXuL27I3toWttHaEekfqNfatO482u5xI')"></div>
+<div class="flex-1">
+<p class="text-xs font-bold">Coastal Hike</p>
+<p class="text-[10px] text-slate-400">2.5 Hours • Scenic Path</p>
+</div>
+<span class="material-symbols-outlined text-slate-500 group-hover:text-primary text-sm">chevron_right</span>
+</div>
+</div>
+</div>
+<button class="w-full py-3 bg-primary rounded-xl text-sm font-bold text-white shadow-lg shadow-primary/30 hover:bg-primary/90 transition-all">
+                                Plan Visit
+                            </button>
+</div>
+</div>
+</div>
+<!-- Floating Controls: Bottom Center Route Planner -->
+<div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 w-[600px]">
+<div class="glass-panel p-4 rounded-2xl shadow-2xl flex items-center gap-6">
+<div class="flex-shrink-0 flex items-center gap-2">
+<div class="size-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">route</span>
+</div>
+<div>
+<p class="text-xs font-bold">Active Excursion</p>
+<p class="text-[10px] text-slate-400">Oceanfront Trail</p>
+</div>
+</div>
+<div class="flex-1 flex items-center gap-2 relative h-12">
+<div class="absolute top-1/2 -translate-y-1/2 left-4 right-4 h-0.5 bg-slate-700/50"></div>
+<div class="absolute top-1/2 -translate-y-1/2 left-4 w-1/3 h-0.5 bg-primary"></div>
+<div class="flex-1 flex justify-between relative">
+<div class="flex flex-col items-center gap-1 relative z-10">
+<div class="size-3 bg-primary rounded-full border-2 border-white ring-4 ring-primary/20"></div>
+<p class="text-[9px] font-bold absolute -bottom-5">Start</p>
+</div>
+<div class="flex flex-col items-center gap-1 relative z-10">
+<div class="size-3 bg-primary rounded-full border-2 border-white"></div>
+<div class="absolute -top-6 bg-primary text-[9px] font-bold px-1.5 py-0.5 rounded text-white">5km</div>
+<p class="text-[9px] font-bold absolute -bottom-5">Point A</p>
+</div>
+<div class="flex flex-col items-center gap-1 relative z-10">
+<div class="size-3 bg-slate-600 rounded-full border-2 border-slate-500"></div>
+<div class="absolute -top-6 bg-slate-800 text-[9px] font-bold px-1.5 py-0.5 rounded text-slate-400">12km</div>
+<p class="text-[9px] font-bold absolute -bottom-5 text-slate-500">Point B</p>
+</div>
+<div class="flex flex-col items-center gap-1 relative z-10">
+<div class="size-3 bg-slate-600 rounded-full border-2 border-slate-500"></div>
+<p class="text-[9px] font-bold absolute -bottom-5 text-slate-500">End</p>
+</div>
+</div>
+</div>
+<div class="flex-shrink-0 pl-6 border-l border-white/10">
+<p class="text-[10px] text-slate-400 mb-1">Total Distance</p>
+<p class="text-lg font-bold">18.4 km</p>
+</div>
+</div>
+</div>
+<!-- Map Tools (Zoom etc) -->
+<div class="absolute bottom-10 right-96 z-20 flex flex-col gap-2">
+<button class="glass-panel size-10 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">add</span>
+</button>
+<button class="glass-panel size-10 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">remove</span>
+</button>
+<button class="glass-panel size-10 mt-2 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors text-primary">
+<span class="material-symbols-outlined">my_location</span>
+</button>
+</div>
+</main>
+</div>
+</div>
+</body></html>
