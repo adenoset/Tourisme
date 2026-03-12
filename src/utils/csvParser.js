@@ -13,7 +13,7 @@ import Papa from 'papaparse';
  * @param {number} limit - Nombre max de POIs à charger (0 = illimité)
  * @returns {Promise<Array>} Promesse résolue avec les POIs valides
  */
-export const loadDATAtourismeCSV = (csvUrl, onChunk = null, limit = 5000) => {
+export const loadDATAtourismeCSV = (csvUrl, onChunk = null, limit = 100000) => {
   return new Promise((resolve, reject) => {
     const results = [];
     let resolved = false;
@@ -32,7 +32,25 @@ export const loadDATAtourismeCSV = (csvUrl, onChunk = null, limit = 5000) => {
             return !isNaN(lat) && !isNaN(lng);
           })
           .map(row => {
-            const zipCity = (row.Code_postal_et_commune || '').split('#');
+            let city = '';
+            let postalcode = '';
+            const rawZipCity = row.Code_postal_et_commune || '';
+            
+            if (rawZipCity.includes('#')) {
+              const parts = rawZipCity.split('#');
+              postalcode = parts[0] || '';
+              city = parts[1] || '';
+            } else {
+              // Tentative d'extraction intelligente si format "33000 Bordeaux"
+              const match = rawZipCity.match(/^(\d{5})\s+(.*)$/);
+              if (match) {
+                postalcode = match[1];
+                city = match[2];
+              } else {
+                city = rawZipCity;
+              }
+            }
+
             return {
               id: row.URI_ID_du_POI || Math.random().toString(),
               label: row.Nom_du_POI || 'Sans nom',
@@ -40,13 +58,13 @@ export const loadDATAtourismeCSV = (csvUrl, onChunk = null, limit = 5000) => {
               lng: parseFloat(row.Longitude),
               type: row.Categories_de_POI ? row.Categories_de_POI.split('|') : [],
               address: row.Adresse_postale || '',
-              city: zipCity[1] || '',
-              postalcode: zipCity[0] || '',
+              city: city.trim(),
+              postalcode: postalcode.trim(),
               periods: row.Periodes_regroupees || '',
               creator: row.Createur_de_la_donnee || '',
               source: row.SIT_diffuseur || '',
               updatedAt: row.Date_de_mise_a_jour || '',
-              contacts: row.Contacts_du_POI ? row.Contacts_du_POI.split('#').filter(Boolean) : [],
+              contacts: row.Contacts_du_POI ? row.Contacts_du_POI.split('|').filter(Boolean) : [],
               classements: row.Classements_du_POI || '',
               description: row.Description || '',
             };

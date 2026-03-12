@@ -37,7 +37,9 @@ export default function Map({ points = [], onMarkerClick, showHeatmap = false, c
       if (cancelled) return;
       console.log("[Map] window.google disponible !");
 
-      await google.maps.importLibrary("visualization");
+      if (google.maps.importLibrary) {
+        await google.maps.importLibrary("visualization");
+      }
 
       if (cancelled) return;
 
@@ -132,21 +134,32 @@ export default function Map({ points = [], onMarkerClick, showHeatmap = false, c
     }
   }, [showHeatmap, mapInstance, heatmapLayer, clusterer]);
 
-  // Recentrer la carte lorsque centerOn change (navigation POI)
-  useEffect(() => {
-    if (!mapInstance || !centerOn) return;
-    mapInstance.panTo(centerOn);
-    if (mapInstance.getZoom() < 12) {
-      mapInstance.setZoom(13);
-    }
-  }, [centerOn, mapInstance]);
-
   const resetView = useCallback(() => {
     if (mapInstance) {
       mapInstance.setCenter(DEFAULT_CENTER);
       mapInstance.setZoom(DEFAULT_ZOOM);
     }
   }, [mapInstance]);
+
+  // Recentrer la carte lorsque centerOn change (navigation POI)
+  useEffect(() => {
+    if (!mapInstance) return;
+    
+    // Sécurité : Vérifier que centerOn est un objet valide avec lat/lng numériques
+    const isValidCoord = centerOn && 
+                        typeof centerOn.lat === 'number' && 
+                        typeof centerOn.lng === 'number';
+
+    if (!isValidCoord) {
+      resetView();
+      return;
+    }
+    
+    mapInstance.panTo(centerOn);
+    if (mapInstance.getZoom() < 12) {
+      mapInstance.setZoom(13);
+    }
+  }, [centerOn, mapInstance, resetView]);
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>

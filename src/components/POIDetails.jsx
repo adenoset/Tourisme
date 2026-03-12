@@ -5,11 +5,11 @@ export default function POIDetails({ poi, currentIndex, totalCount, onClose, onN
   if (!poi) return null;
 
   // Extraire les noms courts des catégories depuis les URLs
-  const displayTypes = poi.type
-    .map(t => t.split('#').pop().split('/').pop())
+  const displayTypes = (poi.type || [])
+    .map(t => typeof t === 'string' ? t.split('#').pop().split('/').pop() : '')
     .filter(t => t && t.length < 50); // Filtrer les URIs non valides
 
-  const localWalks = generateLocalWalks(poi);
+  const localWalks = poi.lat && poi.lng ? generateLocalWalks(poi) : [];
 
   // Support clavier
   useEffect(() => {
@@ -43,11 +43,11 @@ export default function POIDetails({ poi, currentIndex, totalCount, onClose, onN
       {poi.description && (
         <div className="poi-description">
           <h3>Description</h3>
-          <p>{poi.description}</p>
+          <p>{typeof poi.description === 'string' ? poi.description : 'Informations indisponibles'}</p>
         </div>
       )}
 
-      {poi.periods && (
+      {poi.periods && typeof poi.periods === 'string' && (
         <div className="poi-description">
           <h3>📅 Périodes d'ouverture</h3>
           <p>{poi.periods.replace(/<->/g, ' → ').replace(/\|/g, ' • ')}</p>
@@ -57,22 +57,51 @@ export default function POIDetails({ poi, currentIndex, totalCount, onClose, onN
       {poi.classements && (
         <div className="poi-description">
           <h3>⭐ Classements</h3>
-          <p>{poi.classements}</p>
+          <p>{typeof poi.classements === 'string' ? poi.classements : poi.classements.toString()}</p>
         </div>
       )}
 
-      {poi.contacts && poi.contacts.length > 0 && (
+      {poi.contacts && Array.isArray(poi.contacts) && poi.contacts.length > 0 && (
         <div className="poi-contacts">
           <h3>Contacts & Liens</h3>
           <ul>
             {poi.contacts.map((contact, idx) => {
-              if (contact.startsWith('http')) {
-                return <li key={idx}><a href={contact} target="_blank" rel="noopener noreferrer">🔗 {new URL(contact).hostname}</a></li>;
+              if (typeof contact !== 'string') return null;
+              
+              const parts = contact.split('#');
+              const label = (parts[0] || '').trim();
+              let value = (parts[1] || parts[0] || '').trim();
+              
+              if (!value) return null;
+
+              const isUrl = value.toLowerCase().startsWith('http') || value.toLowerCase().startsWith('www.');
+              const isEmail = value.includes('@') && !isUrl;
+              
+              if (isUrl) {
+                const url = value.toLowerCase().startsWith('www.') ? `http://${value}` : value;
+                let hostname = label || 'Lien';
+                try { 
+                  if (!label) {
+                    const urlObj = new URL(url);
+                    hostname = urlObj.hostname.replace('www.', '');
+                  }
+                } catch(e) {
+                  hostname = label || 'Voir le site';
+                }
+                return (
+                  <li key={idx}>
+                    <a href={url} target="_blank" rel="noopener noreferrer">
+                      🔗 {hostname}
+                    </a>
+                  </li>
+                );
               }
-              if (contact.includes('@')) {
-                return <li key={idx}><a href={`mailto:${contact}`}>📧 {contact}</a></li>;
+              
+              if (isEmail) {
+                return <li key={idx}><a href={`mailto:${value}`}>📧 {label || value}</a></li>;
               }
-              return <li key={idx}>📞 {contact}</li>;
+              
+              return <li key={idx}>📞 {contact.replace('#', ' : ')}</li>;
             })}
           </ul>
         </div>
@@ -85,10 +114,10 @@ export default function POIDetails({ poi, currentIndex, totalCount, onClose, onN
       )}
 
       <div className="poi-actions">
-        {localWalks.length > 0 ? (
+        {localWalks.length > 0 && (
           <div className="poi-walks">
             <h3>🚶‍♂️ Promenades et Itinéraires (Départ d'ici)</h3>
-            <div className="walks-list" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px' }}>
+            <div className="walks-list" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px', marginBottom: '15px' }}>
               {localWalks.map(walk => (
                 <div key={walk.id} className="walk-card" style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }}>
                   <h4 style={{ margin: '0 0 5px 0', color: '#64b5f6' }}>{walk.title}</h4>
@@ -105,7 +134,9 @@ export default function POIDetails({ poi, currentIndex, totalCount, onClose, onN
               ))}
             </div>
           </div>
-        ) : (
+        )}
+
+        {typeof poi.lat === 'number' && typeof poi.lng === 'number' && (
           <a
             href={`https://www.google.com/maps/search/?api=1&query=${poi.lat},${poi.lng}`}
             target="_blank"
